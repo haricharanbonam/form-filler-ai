@@ -11,3 +11,6 @@
 - D009: Added 'legal first name' and 'legal last name' synonyms to `src/shared/synonyms.ts` for Workday forms.
 - D010: Hand-crafted 11 HTML integration fixtures covering Google Forms, Greenhouse, Lever, Workday, split-address, full-address, selects, radios, checkboxes, comboboxes, and multi-step forms.
 - D011: Implemented `src/content/fill.ts` supporting dual strategy (execCommand + native setter fallback), undo snapshots, and green/amber visual status styling.
+- D012: Implemented `testbed/mock-llm.mjs` lightweight HTTP mock server with built-in canary secret detection.
+- D013: Implemented `src/background/llm.ts` with 20-second AbortController timeout, 1-retry backoff, defensive JSON extractor, Zod schema validator, confidence threshold >= 0.5, and unknown key pruning.
+- D014: Implemented `src/background/index.ts` isolating API keys to background worker, looking up cache before LLM call, and integrating `wxt/browser`.

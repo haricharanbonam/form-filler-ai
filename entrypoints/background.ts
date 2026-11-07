@@ -1,3 +1,5 @@
+import { initBackgroundWorker } from '../src/background/index';
+
 export default defineBackground(() => {
-  console.log('Hello background!', { id: browser.runtime.id });
+  initBackgroundWorker();
 });

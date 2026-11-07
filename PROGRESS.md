@@ -21,19 +21,16 @@
 
 ## Phase 2 (Fill Engine and Fixtures) - Completed
 - Implemented `src/content/fill.ts`: `ExecCommandStrategy`, `NativeSetterStrategy`, date formatting (`ISO`, `DMY`, `MDY`), status markers (`ff-filled`, `ff-amber`), undo mechanism.
-- Created all 11 integration fixtures in `tests/fixtures/`:
-  - `google-forms-like.html`
-  - `greenhouse-like.html`
-  - `lever-like.html`
-  - `workday-like.html`
-  - `split-address.html`
-  - `full-address.html`
-  - `selects.html`
-  - `radios.html`
-  - `checkboxes.html`
-  - `comboboxes.html`
-  - `multi-step.html`
+- Created all 11 integration fixtures in `tests/fixtures/`.
 - Created `tests/fixtures.integration.test.ts` verifying all fixtures, mapping, filling, and undo.
 - Created `tests/react-controlled.test.tsx` verifying that `NativeSetterStrategy` updates React-controlled state.
 - `npm run check` is green.
-- Next: Phase 3 (LLM layer).
+
+## Phase 3 (LLM Layer) - Completed
+- Implemented `testbed/mock-llm.mjs` and `testbed/mock-llm.d.mts` mock OpenAI-compatible server with secret inspection.
+- Implemented `src/background/llm.ts`: OpenAI-compatible `/chat/completions` caller, retry on 5xx/network error, fallback for `response_format`, defensive JSON extraction, Zod validation, confidence >= 0.5 filtering.
+- Implemented `src/background/index.ts`: background service worker handling `RESOLVE_FIELDS`, `TEST_LLM_CONNECTION`, `CLEAR_CACHE`, with local storage cache and API key isolation.
+- Connected `entrypoints/background.ts`.
+- Created `tests/llm.test.ts` and `tests/background.test.ts`.
+- `npm run check` is green.
+- Next: Phase 4 (Google Forms adapter and notes).
