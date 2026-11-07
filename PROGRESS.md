@@ -62,4 +62,10 @@
 - Verified `web-ext lint -s .output/firefox-mv3` passes with 0 errors.
 - Verified mobile-responsive CSS layout in options page for Firefox for Android.
 - `npm run check` is green.
-- Next: Phase 8 (Documentation: README, MANUAL-TESTS.md, THIRD_PARTY.md, HANDOFF.md, DONE verification).
+
+## Phase 8 (Documentation & Completion) - Completed
+- Created `README.md` with full project overview and setup instructions.
+- Created `docs/MANUAL-TESTS.md` with live browser checklists, `execCommand` path verification, and Google Forms verification notes.
+- Updated `THIRD_PARTY.md` with all attributions.
+- Created `HANDOFF.md` detailing how to load unpacked, what works, what is flaky, and architectural limits.
+- Verified all Section 14 criteria: `npm run check` passes, 13 test suites (60 passed tests), chrome and firefox MV3 bundles in `.output/`, empty `DONE` file created.

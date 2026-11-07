@@ -25,3 +25,5 @@
 - D023: Built Popup UI in `entrypoints/popup/` featuring global switch, per-site switch, Fill Now action, and clipboard debug export.
 - D024: Verified Firefox MV3 build configuration and successful validation with `web-ext lint` (0 errors).
 - D025: Ensured mobile responsive viewport and flexible UI styling for Firefox for Android usage.
+- D026: Authored full documentation: `README.md`, `docs/MANUAL-TESTS.md`, `HANDOFF.md`, and updated `THIRD_PARTY.md`.
+- D027: Created empty `DONE` marker after verifying all section 14 criteria pass.
