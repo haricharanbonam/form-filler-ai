@@ -48,4 +48,12 @@
 - Implemented `src/content/adapters/index.ts` unified adapter router.
 - Created `tests/adapters.test.ts` unit tests.
 - `npm run check` is green.
-- Next: Phase 6 (UI: Options page, Popup, Content Script Toast + Undo, Observer).
+
+## Phase 6 (UI: Options, Popup, Content Orchestrator) - Completed
+- Implemented `src/content/ui.ts` toast & interactive Undo UI.
+- Implemented `src/content/observer.ts` debounced MutationObserver.
+- Implemented `entrypoints/content.ts` full content script orchestrator.
+- Created responsive Options page in `entrypoints/options/` with profile editor, LLM config, test connection, cache clear, and debug toggle.
+- Created Popup in `entrypoints/popup/` with global/site toggles, Fill Now, and debug scan export.
+- `npm run check` is green.
+- Next: Phase 7 (Firefox build verification & linting, mobile-friendly options styling).

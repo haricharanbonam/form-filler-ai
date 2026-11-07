@@ -18,3 +18,8 @@
 - D016: Documented Google Forms adapter status as UNVERIFIED in `docs/GOOGLE-FORMS-NOTES.md` along with programmatic fill open questions and fallback cascade details.
 - D017: Implemented ATS-specific adapters for Greenhouse (EEO/demographic skip), Lever (file dropzone skip), Ashby, Workable, and Workday (automation IDs).
 - D018: Implemented `scanAdaptedFields` providing unified ATS routing with graceful fallback to generic scanner.
+- D019: Implemented `src/content/ui.ts` lightweight fixed-position toast notification with interactive Undo button.
+- D020: Implemented `src/content/observer.ts` debounced MutationObserver (~600ms) watching for dynamically added form fields.
+- D021: Implemented `entrypoints/content.ts` connecting scanner, deterministic mapper, background LLM resolver, filler, and message handlers.
+- D022: Built responsive, mobile-friendly Options page in `entrypoints/options/` with JSON editor, schema validation, sample loader, LLM connection test, and cache clearing.
+- D023: Built Popup UI in `entrypoints/popup/` featuring global switch, per-site switch, Fill Now action, and clipboard debug export.
