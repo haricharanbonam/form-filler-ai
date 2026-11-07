@@ -33,4 +33,10 @@
 - Connected `entrypoints/background.ts`.
 - Created `tests/llm.test.ts` and `tests/background.test.ts`.
 - `npm run check` is green.
-- Next: Phase 4 (Google Forms adapter and notes).
+
+## Phase 4 (Google Forms Adapter and Notes) - Completed
+- Implemented `src/content/adapters/googleforms.ts`: scanner and filler for Google Forms `div[role=listitem]`, `div[role=heading]`, `div[role=radio|checkbox]`, `div[role=listbox]`, and internal attributes (`data-initial-value`, `badinput`).
+- Created `docs/GOOGLE-FORMS-NOTES.md` documenting UNVERIFIED status, programmatic fill open question, and fallback cascade.
+- Created `tests/googleforms.test.ts` unit tests.
+- `npm run check` is green.
+- Next: Phase 5 (Greenhouse, Lever, Ashby, Workable adapters, then Workday partial).

@@ -14,3 +14,5 @@
 - D012: Implemented `testbed/mock-llm.mjs` lightweight HTTP mock server with built-in canary secret detection.
 - D013: Implemented `src/background/llm.ts` with 20-second AbortController timeout, 1-retry backoff, defensive JSON extractor, Zod schema validator, confidence threshold >= 0.5, and unknown key pruning.
 - D014: Implemented `src/background/index.ts` isolating API keys to background worker, looking up cache before LLM call, and integrating `wxt/browser`.
+- D015: Implemented `src/content/adapters/googleforms.ts` handling `div[role=listitem]` question blocks, custom `div[role=radio|checkbox]` controls, and Google Forms specific DOM attributes (`data-initial-value`, `badinput`).
+- D016: Documented Google Forms adapter status as UNVERIFIED in `docs/GOOGLE-FORMS-NOTES.md` along with programmatic fill open questions and fallback cascade details.
