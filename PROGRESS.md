@@ -39,4 +39,13 @@
 - Created `docs/GOOGLE-FORMS-NOTES.md` documenting UNVERIFIED status, programmatic fill open question, and fallback cascade.
 - Created `tests/googleforms.test.ts` unit tests.
 - `npm run check` is green.
-- Next: Phase 5 (Greenhouse, Lever, Ashby, Workable adapters, then Workday partial).
+
+## Phase 5 (ATS Adapters) - Completed
+- Implemented `src/content/adapters/greenhouse.ts` with EEO/demographic question protection.
+- Implemented `src/content/adapters/lever.ts` skipping file upload zones.
+- Implemented `src/content/adapters/ashby.ts` and `src/content/adapters/workable.ts`.
+- Implemented `src/content/adapters/workday.ts` with `data-automation-id` label enhancements and multi-step progress bar helpers.
+- Implemented `src/content/adapters/index.ts` unified adapter router.
+- Created `tests/adapters.test.ts` unit tests.
+- `npm run check` is green.
+- Next: Phase 6 (UI: Options page, Popup, Content Script Toast + Undo, Observer).

@@ -16,3 +16,5 @@
 - D014: Implemented `src/background/index.ts` isolating API keys to background worker, looking up cache before LLM call, and integrating `wxt/browser`.
 - D015: Implemented `src/content/adapters/googleforms.ts` handling `div[role=listitem]` question blocks, custom `div[role=radio|checkbox]` controls, and Google Forms specific DOM attributes (`data-initial-value`, `badinput`).
 - D016: Documented Google Forms adapter status as UNVERIFIED in `docs/GOOGLE-FORMS-NOTES.md` along with programmatic fill open questions and fallback cascade details.
+- D017: Implemented ATS-specific adapters for Greenhouse (EEO/demographic skip), Lever (file dropzone skip), Ashby, Workable, and Workday (automation IDs).
+- D018: Implemented `scanAdaptedFields` providing unified ATS routing with graceful fallback to generic scanner.
