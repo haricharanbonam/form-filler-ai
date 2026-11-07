@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>Comboboxes Fixture</title></head>
+<body>
+  <div class="combobox-wrapper">
+    <label id="combo-label">Current Location (City)</label>
+    <div role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="combo-label">
+      <input type="text" id="combo-input" aria-autocomplete="list" placeholder="Search city..." />
+    </div>
+    <ul role="listbox" id="combo-listbox" style="display: none;">
+      <li role="option" id="opt-1" data-value="Bengaluru">Bengaluru</li>
+      <li role="option" id="opt-2" data-value="Testville">Testville</li>
+      <li role="option" id="opt-3" data-value="San Francisco">San Francisco</li>
+    </ul>
+  </div>
+</body>
+</html>

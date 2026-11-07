@@ -38,9 +38,9 @@ export const SYNONYMS_MAP: Record<string, string[]> = {
     'person name',
     'complete name',
   ],
-  first_name: ['first name', 'given name', 'forename', 'fname', 'first'],
-  middle_name: ['middle name', 'mname', 'second name', 'middle'],
-  last_name: ['last name', 'surname', 'family name', 'lname', 'last'],
+  first_name: ['first name', 'given name', 'forename', 'fname', 'first', 'legal first name'],
+  middle_name: ['middle name', 'mname', 'second name', 'middle', 'legal middle name'],
+  last_name: ['last name', 'surname', 'family name', 'lname', 'last', 'legal last name'],
   email: [
     'email',
     'e-mail',
