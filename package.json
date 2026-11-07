@@ -1,8 +1,8 @@
 {
-  "name": "wxt-starter",
-  "description": "manifest.json description",
+  "name": "formfill",
+  "description": "Personal autofill extension for web forms",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -12,6 +12,8 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run && wxt build && wxt build -b firefox && web-ext lint -s .output/firefox-mv3",
     "postinstall": "wxt prepare"
   },
   "devDependencies": {

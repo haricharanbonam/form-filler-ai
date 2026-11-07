@@ -1,0 +1,15 @@
+{
+  "full_name": "Test Person", "first_name": "Test", "middle_name": "Q", "last_name": "Person",
+  "email": "test.person@example.com", "phone": "+91 9000000000", "phone_country_code": "+91", "phone_national": "9000000000",
+  "dob": "1999-01-31", "gender": "Male",
+  "address_line1": "12, Sample Street, Sample Nagar", "house_no": "12", "street": "Sample Street", "locality": "Sample Nagar",
+  "city": "Testville", "district": "Test District", "state": "Karnataka", "pincode": "560001", "country": "India",
+  "linkedin_url": "https://linkedin.com/in/test-person", "github_url": "https://github.com/test-person", "portfolio_url": "https://test-person.example.com",
+  "current_company": "Example Corp", "current_title": "Software Engineer", "years_experience": 3,
+  "current_ctc": "10 LPA", "expected_ctc": "14 LPA", "notice_period_days": 30,
+  "current_location": "Testville", "preferred_location": "Bengaluru",
+  "highest_education": "B.Tech", "college": "Example Institute of Technology", "graduation_year": 2021, "cgpa": "8.5",
+  "work_authorization_text": "Authorized to work in India", "requires_sponsorship": false, "willing_to_relocate": true,
+  "skills_summary": "TypeScript, Python, SQL", "short_bio": "Fake profile used only for automated tests.",
+  "cover_letter_default": "Dear hiring team, this is placeholder test text."
+}
