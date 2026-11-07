@@ -23,3 +23,5 @@
 - D021: Implemented `entrypoints/content.ts` connecting scanner, deterministic mapper, background LLM resolver, filler, and message handlers.
 - D022: Built responsive, mobile-friendly Options page in `entrypoints/options/` with JSON editor, schema validation, sample loader, LLM connection test, and cache clearing.
 - D023: Built Popup UI in `entrypoints/popup/` featuring global switch, per-site switch, Fill Now action, and clipboard debug export.
+- D024: Verified Firefox MV3 build configuration and successful validation with `web-ext lint` (0 errors).
+- D025: Ensured mobile responsive viewport and flexible UI styling for Firefox for Android usage.

@@ -56,4 +56,10 @@
 - Created responsive Options page in `entrypoints/options/` with profile editor, LLM config, test connection, cache clear, and debug toggle.
 - Created Popup in `entrypoints/popup/` with global/site toggles, Fill Now, and debug scan export.
 - `npm run check` is green.
-- Next: Phase 7 (Firefox build verification & linting, mobile-friendly options styling).
+
+## Phase 7 (Firefox Build & Mobile-Friendly Verification) - Completed
+- Verified `wxt build -b firefox` outputs to `.output/firefox-mv3`.
+- Verified `web-ext lint -s .output/firefox-mv3` passes with 0 errors.
+- Verified mobile-responsive CSS layout in options page for Firefox for Android.
+- `npm run check` is green.
+- Next: Phase 8 (Documentation: README, MANUAL-TESTS.md, THIRD_PARTY.md, HANDOFF.md, DONE verification).
