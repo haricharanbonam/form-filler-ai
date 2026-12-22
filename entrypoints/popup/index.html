@@ -10,21 +10,30 @@
     <div class="popup-container">
       <header class="popup-header">
         <div class="brand">
+          <div class="brand-mark">ff</div>
           <span class="brand-title">formfill</span>
           <span class="badge" id="status-badge">Ready</span>
         </div>
-        <button id="btn-open-options" title="Settings" class="icon-btn">⚙</button>
+        <button id="btn-open-options" title="Open Settings & Profile" class="icon-btn" type="button">
+          Settings ⚙
+        </button>
       </header>
 
       <div class="toggle-group">
         <label class="toggle-item">
           <span>Global Autofill</span>
-          <input type="checkbox" id="global-toggle" />
+          <span class="switch">
+            <input type="checkbox" id="global-toggle" />
+            <span class="slider"></span>
+          </span>
         </label>
 
         <label class="toggle-item">
-          <span id="site-label">Site Active</span>
-          <input type="checkbox" id="site-toggle" />
+          <span id="site-label" class="site-label">Site Active</span>
+          <span class="switch">
+            <input type="checkbox" id="site-toggle" />
+            <span class="slider"></span>
+          </span>
         </label>
       </div>
 

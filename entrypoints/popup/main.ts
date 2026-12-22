@@ -98,7 +98,9 @@ btnFillNow.addEventListener('click', async () => {
   btnFillNow.textContent = 'Filling...';
   try {
     const res = await browser.tabs.sendMessage(tab.id, { action: 'FILL_NOW' });
-    if (res?.success) {
+    if (res?.message) {
+      setStatus(res.message);
+    } else if (res?.success) {
       setStatus('Fill completed!');
     } else {
       setStatus('Fill pass executed.');

@@ -3,7 +3,7 @@ import type { ExtensionSettings } from './types';
 
 export const ExtensionSettingsSchema = z.object({
   llmBaseUrl: z.string().default('https://generativelanguage.googleapis.com/v1beta/openai/'),
-  llmModel: z.string().default('gemini-1.5-flash'),
+  llmModel: z.string().default('gemini-3.5-flash-lite'),
   llmApiKey: z.string().default(''),
   enabled: z.boolean().default(true),
   siteOverrides: z.record(z.string(), z.boolean()).default({}),
@@ -13,7 +13,7 @@ export const ExtensionSettingsSchema = z.object({
 
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   llmBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-  llmModel: 'gemini-1.5-flash',
+  llmModel: 'gemini-3.5-flash-lite',
   llmApiKey: '',
   enabled: true,
   siteOverrides: {},

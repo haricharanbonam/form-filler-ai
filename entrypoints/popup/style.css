@@ -1,12 +1,13 @@
 :root {
-  --bg: #0f172a;
-  --card-bg: #1e293b;
-  --border: #334155;
-  --text: #f8fafc;
-  --muted: #94a3b8;
+  --bg: #0b0d12;
+  --surface: #131720;
+  --surface-hover: #1a202c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #f3f4f6;
+  --muted: #9ca3af;
   --primary: #3b82f6;
   --primary-hover: #2563eb;
-  --success: #10b981;
 }
 
 * {
@@ -16,11 +17,12 @@
 }
 
 body {
-  width: 320px;
+  width: 336px;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
+  -webkit-font-smoothing: antialiased;
 }
 
 .popup-container {
@@ -31,9 +33,9 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 10px;
+  padding-bottom: 12px;
 }
 
 .brand {
@@ -42,9 +44,23 @@ body {
   gap: 8px;
 }
 
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 11px;
+  color: #fff;
+}
+
 .brand-title {
   font-weight: 700;
-  font-size: 16px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
   color: #fff;
 }
 
@@ -53,52 +69,103 @@ body {
   font-weight: 600;
   background: #065f46;
   color: #34d399;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
 }
 
 .icon-btn {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: #d1d5db;
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  padding: 4px;
-  border-radius: 4px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .icon-btn:hover {
   color: #fff;
-  background: var(--card-bg);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 .toggle-group {
-  background: var(--card-bg);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 12px;
+  border-radius: 10px;
+  padding: 6px 12px;
   margin-bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .toggle-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  padding: 8px 0;
   cursor: pointer;
 }
 
-.toggle-item span {
+.toggle-item + .toggle-item {
+  border-top: 1px solid var(--border);
+}
+
+.toggle-item > span:first-child {
   font-size: 13px;
-  color: #cbd5e1;
+  color: #e5e7eb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.toggle-item input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
   cursor: pointer;
+  inset: 0;
+  background: #272e3f;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition: 0.2s;
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 2px;
+  top: 2px;
+  background: #e5e7eb;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.switch input:checked + .slider {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(16px);
+  background: #fff;
 }
 
 .actions {
@@ -111,12 +178,13 @@ button.primary-btn {
   background: var(--primary);
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 10px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13.5px;
   cursor: pointer;
   width: 100%;
+  transition: background 0.15s ease;
 }
 
 button.primary-btn:hover {
@@ -124,19 +192,21 @@ button.primary-btn:hover {
 }
 
 button.secondary-btn {
-  background: var(--card-bg);
-  color: #e2e8f0;
+  background: var(--surface);
+  color: #d1d5db;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px;
   font-weight: 500;
   font-size: 12px;
   cursor: pointer;
   width: 100%;
+  transition: background 0.15s ease;
 }
 
 button.secondary-btn:hover {
-  background: #334155;
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
 .popup-status {

@@ -22,8 +22,8 @@ export default defineContentScript({
     const sessionUndoRecords: UndoRecord[] = [];
     let isFillingInProgress = false;
 
-    async function executeFillPass(isManualTrigger = false): Promise<void> {
-      if (isFillingInProgress) return;
+    async function executeFillPass(isManualTrigger = false): Promise<{ count: number; reason?: string }> {
+      if (isFillingInProgress) return { count: 0, reason: 'in_progress' };
       isFillingInProgress = true;
 
       try {
@@ -35,13 +35,16 @@ export default defineContentScript({
         };
 
         if (!isManualTrigger) {
-          if (!settings.enabled) return;
-          if (settings.siteOverrides[hostname] === false) return;
+          if (!settings.enabled) return { count: 0, reason: 'disabled' };
+          if (settings.siteOverrides[hostname] === false) return { count: 0, reason: 'site_disabled' };
         }
 
         const rawProfile = (stored[PROFILE_STORAGE_KEY] as UserProfile | undefined) || {};
         if (Object.keys(rawProfile).length === 0) {
-          return;
+          if (isManualTrigger) {
+            showToast('No profile found. Click ⚙ Options to save your profile.');
+          }
+          return { count: 0, reason: 'no_profile' };
         }
 
         const profile = computeProfileFields(rawProfile);
@@ -61,7 +64,7 @@ export default defineContentScript({
           }
         }
 
-        if (pendingDescriptors.length === 0) return;
+        if (pendingDescriptors.length === 0) return { count: 0, reason: 'no_unfilled_descriptors' };
 
         // 1. Deterministic resolution
         const mappings: Mapping[] = [];
@@ -141,6 +144,8 @@ export default defineContentScript({
             }
           });
         }
+
+        return { count: newlyFilledCount };
       } finally {
         isFillingInProgress = false;
       }
@@ -150,8 +155,16 @@ export default defineContentScript({
     browser.runtime.onMessage.addListener((message: any, _sender: any, sendResponse: (res?: any) => void) => {
       if (message.action === 'FILL_NOW') {
         executeFillPass(true)
-          .then(() => sendResponse({ success: true }))
-          .catch((err) => sendResponse({ success: false, error: String(err) }));
+          .then((res) => {
+            if (res?.reason === 'no_profile') {
+              sendResponse({ success: false, message: 'No profile found! Click ⚙ to save your profile.' });
+            } else if (res?.count === 0) {
+              sendResponse({ success: false, message: '0 fields filled (no matching unfilled fields).' });
+            } else {
+              sendResponse({ success: true, message: `Filled ${res?.count} fields!` });
+            }
+          })
+          .catch((err) => sendResponse({ success: false, message: String(err) }));
         return true;
       }
 
