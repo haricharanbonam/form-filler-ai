@@ -45,11 +45,11 @@ Resolved mappings are cached locally to avoid repeatedly querying the LLM for th
 
 ### Extension Configuration & Profile Editor
 
-![FormFill Options and Profile Configuration](https://github.com/haricharanbonam/form-filler-ai/assets/config.png)
+![FormFill Options and Profile Configuration](github.com/haricharanbonam/form-filler-ai/blob/main/assets/config.png?raw=true)
 
 ### Autofilled Form Example
 
-![FormFill Autofilled Application Form Example](https://github.com/haricharanbonam/form-filler-ai/assets/sample.png)
+![FormFill Autofilled Application Form Example](github.com/haricharanbonam/form-filler-ai/blob/main/assets/sample.png?raw=true)
 
 ---
 
