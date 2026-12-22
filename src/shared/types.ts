@@ -27,14 +27,34 @@ export interface FieldDescriptor {
   required?: boolean;
   maxLength?: number;
   pattern?: string;
+  groupIndex?: number;
 }
+
+export type ProfileKeyType = 'string' | 'boolean' | 'number' | 'date' | 'enum' | 'array';
 
 export interface ProfileKeyDef {
   key: string;
   description: string;
-  type: 'string' | 'boolean' | 'number' | 'date' | 'enum';
+  type: ProfileKeyType;
   computed?: boolean;
 }
+
+export interface ProfileFieldMetadata {
+  description?: string;
+  synonyms?: string[];
+  type?: ProfileKeyType;
+  separator?: string;
+  itemTemplate?: string;
+}
+
+export type ProfilePrimitive = string | number | boolean | null;
+
+export type ProfileValue =
+  | ProfilePrimitive
+  | ProfileValue[]
+  | { [key: string]: ProfileValue };
+
+export type UserProfile = Record<string, ProfileValue | undefined>;
 
 export interface Mapping {
   field_id: string;
@@ -68,5 +88,3 @@ export interface ExtensionSettings {
   debugMode: boolean;
   dateFormat: 'ISO' | 'DMY' | 'MDY';
 }
-
-export type UserProfile = Record<string, string | number | boolean | null | undefined>;

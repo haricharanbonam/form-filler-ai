@@ -107,4 +107,36 @@ describe('Background worker field resolution & testing', () => {
     });
     expect(res.success).toBe(true);
   });
+
+  it('ignores stale cached mappings whose key no longer exists in profileKeyDefs', async () => {
+    const storage = new MockStorage();
+    await storage.set({
+      [SETTINGS_STORAGE_KEY]: {
+        llmBaseUrl: mockBaseUrl,
+        llmModel: 'test-model',
+        llmApiKey: '',
+        enabled: true,
+        siteOverrides: {},
+      },
+    });
+
+    const field: FieldDescriptor = { id: 'f1', kind: 'text', label: 'Project 2 Name' };
+    const { setCachedMapping } = await import('../src/shared/cache');
+    await setCachedMapping(storage, 'test.com', field, {
+      field_id: 'f1',
+      key: 'projects[1].name',
+      confidence: 0.95,
+    });
+
+    // Profile only has projects[0], NOT projects[1]
+    const profileDefs = getProfileKeyDefs({
+      projects: [{ name: 'Only Project' }],
+    });
+
+    const res = await handleResolveFields(
+      { site: 'test.com', unresolvedFields: [field], profileKeyDefs: profileDefs },
+      storage
+    );
+    expect(res.mappings).toEqual([]);
+  });
 });

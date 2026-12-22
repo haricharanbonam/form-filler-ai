@@ -1,6 +1,7 @@
-import type { UserProfile } from './types';
+import type { FieldKind, UserProfile } from './types';
+import { formatProfileValue, isMetadataPath, resolveProfilePath } from './profile';
 
-const PLACEHOLDER_REGEX = /\{([a-zA-Z0-9_]+)\}/g;
+const PLACEHOLDER_REGEX = /\{([a-zA-Z0-9_.[\]]+)\}/g;
 
 export function extractPlaceholders(template: string): string[] {
   const matches: string[] = [];
@@ -17,14 +18,19 @@ export function extractPlaceholders(template: string): string[] {
 export function validateTemplatePlaceholders(template: string, availableKeys: Set<string>): boolean {
   const placeholders = extractPlaceholders(template);
   if (placeholders.length === 0) return false;
-  return placeholders.every((key) => availableKeys.has(key));
+  return placeholders.every((key) => !isMetadataPath(key) && availableKeys.has(key));
 }
 
-export function renderTemplate(template: string, profile: UserProfile): string {
+export function renderTemplate(
+  template: string,
+  profile: UserProfile,
+  kind?: FieldKind
+): string {
   const rendered = template.replace(PLACEHOLDER_REGEX, (_, key) => {
-    const val = profile[key];
-    if (val === undefined || val === null) return '';
-    return String(val).trim();
+    const raw = resolveProfilePath(profile, key);
+    const formatted = formatProfileValue(raw, key, profile, kind);
+    if (formatted === null) return '';
+    return String(formatted).trim();
   });
 
   // Clean up dangling commas, double spaces, leading/trailing punctuation

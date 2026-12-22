@@ -1,5 +1,6 @@
-import type { FieldDescriptor, Mapping } from './types';
+import type { FieldDescriptor, Mapping, ProfileFieldMetadata } from './types';
 import { calculateSimilarity } from './fuzzy';
+import { getMetadataForPath, isMetadataPath } from './profile';
 
 export const AUTOCOMPLETE_MAP: Record<string, string> = {
   'name': 'full_name',
@@ -160,22 +161,87 @@ export function cleanText(str?: string): string {
     .trim();
 }
 
+function selectKeyForGroupIndex(
+  candidateKeys: string[],
+  groupIndex?: number
+): string | null {
+  if (candidateKeys.length === 0) return null;
+
+  if (groupIndex === undefined) {
+    return candidateKeys[0] ?? null;
+  }
+
+  const indexToken = `[${groupIndex}]`;
+  const exactIndexed = candidateKeys.find((k) => k.includes(indexToken));
+  if (exactIndexed) {
+    return exactIndexed;
+  }
+
+  // If candidates are indexed array keys and this groupIndex doesn't exist, do not fall back to [0]
+  if (candidateKeys.some((k) => /\[\d+\]/.test(k))) {
+    return null;
+  }
+
+  return candidateKeys[0] ?? null;
+}
+
+function buildCustomSynonymLookup(
+  availableKeys: Set<string>,
+  customMetadata?: Record<string, ProfileFieldMetadata>
+): Map<string, string[]> {
+  const lookup = new Map<string, string[]>();
+
+  const addPhrase = (phrase: string, keyPath: string) => {
+    const cleaned = cleanText(phrase);
+    if (!cleaned) return;
+    const list = lookup.get(cleaned) || [];
+    if (!list.includes(keyPath)) {
+      list.push(keyPath);
+      lookup.set(cleaned, list);
+    }
+  };
+
+  for (const keyPath of availableKeys) {
+    if (isMetadataPath(keyPath)) continue;
+
+    // Add full path phrase for nested keys (e.g. "links.github" -> "links github")
+    if (keyPath.includes('.') || keyPath.includes('[')) {
+      const pathPhrase = keyPath.replace(/[._[\]]+/g, ' ').trim();
+      addPhrase(pathPhrase, keyPath);
+    }
+
+    if (customMetadata) {
+      const meta = getMetadataForPath(customMetadata, keyPath);
+      if (meta?.synonyms) {
+        for (const syn of meta.synonyms) {
+          addPhrase(syn, keyPath);
+        }
+      }
+    }
+  }
+
+  return lookup;
+}
+
 /**
  * Deterministic resolver runs first, checking:
  * 1. HTML autocomplete attribute
- * 2. Exact match against synonym dictionary
- * 3. Fuzzy match against synonym phrases and keys with threshold >= 0.85
+ * 2. Exact match against user-defined _meta synonyms and built-in synonym dictionary
+ * 3. Fuzzy match against custom + built-in synonym phrases with threshold >= 0.85
  */
 export function resolveDeterministically(
   field: FieldDescriptor,
-  availableKeys: Set<string>
+  availableKeys: Set<string>,
+  customMetadata?: Record<string, ProfileFieldMetadata>
 ): Mapping | null {
+  const customSynonyms = buildCustomSynonymLookup(availableKeys, customMetadata);
+
   // 1. Autocomplete attribute check
   if (field.autocomplete) {
     const tokens = field.autocomplete.toLowerCase().trim().split(/\s+/);
     for (const token of tokens) {
       const mappedKey = AUTOCOMPLETE_MAP[token];
-      if (mappedKey && availableKeys.has(mappedKey)) {
+      if (mappedKey && availableKeys.has(mappedKey) && !isMetadataPath(mappedKey)) {
         return {
           field_id: field.id,
           key: mappedKey,
@@ -193,9 +259,28 @@ export function resolveDeterministically(
     cleanText(field.htmlId),
   ].filter(Boolean);
 
+  // Check user-defined custom synonyms first so user overrides win
+  for (const text of candidates) {
+    const customMatches = customSynonyms.get(text);
+    if (customMatches) {
+      const selectedKey = selectKeyForGroupIndex(customMatches, field.groupIndex);
+      if (selectedKey && availableKeys.has(selectedKey) && !isMetadataPath(selectedKey)) {
+        return {
+          field_id: field.id,
+          key: selectedKey,
+          confidence: 0.92,
+        };
+      }
+      // If groupIndex explicitly prevented fallback to [0], do not mis-map
+      if (field.groupIndex !== undefined && customMatches.some((k) => /\[\d+\]/.test(k))) {
+        return null;
+      }
+    }
+  }
+
   for (const text of candidates) {
     const key = REVERSE_SYNONYMS.get(text);
-    if (key && availableKeys.has(key)) {
+    if (key && availableKeys.has(key) && !isMetadataPath(key)) {
       return {
         field_id: field.id,
         key,
@@ -210,8 +295,19 @@ export function resolveDeterministically(
     let bestKey: string | null = null;
     let bestScore = 0;
 
+    for (const [synonymText, keyPaths] of customSynonyms.entries()) {
+      const score = calculateSimilarity(labelClean, synonymText);
+      if (score > bestScore) {
+        const selected = selectKeyForGroupIndex(keyPaths, field.groupIndex);
+        if (selected && availableKeys.has(selected) && !isMetadataPath(selected)) {
+          bestScore = score;
+          bestKey = selected;
+        }
+      }
+    }
+
     for (const [synonymText, key] of REVERSE_SYNONYMS.entries()) {
-      if (!availableKeys.has(key)) continue;
+      if (!availableKeys.has(key) || isMetadataPath(key)) continue;
       const score = calculateSimilarity(labelClean, synonymText);
       if (score > bestScore) {
         bestScore = score;

@@ -2,7 +2,13 @@ import { browser } from 'wxt/browser';
 import { scanAdaptedFields } from '../src/content/adapters/index';
 import { resolveDeterministically } from '../src/shared/synonyms';
 import { fillField, undoFill, type UndoRecord } from '../src/content/fill';
-import { computeProfileFields, getProfileKeyDefs } from '../src/shared/profile';
+import {
+  computeProfileFields,
+  extractProfileMetadata,
+  getAvailableProfileKeys,
+  getProfileKeyDefs,
+  isMetadataPath,
+} from '../src/shared/profile';
 import { DEFAULT_SETTINGS, PROFILE_STORAGE_KEY, SETTINGS_STORAGE_KEY } from '../src/shared/options';
 import type {
   ExtensionSettings,
@@ -49,7 +55,8 @@ export default defineContentScript({
 
         const profile = computeProfileFields(rawProfile);
         const profileDefs = getProfileKeyDefs(profile);
-        const availableKeys = new Set(Object.keys(profile));
+        const availableKeys = getAvailableProfileKeys(profile);
+        const customMetadata = extractProfileMetadata(profile);
 
         // Scan page elements
         const { descriptors, elementMap } = scanAdaptedFields(hostname, document);
@@ -71,7 +78,7 @@ export default defineContentScript({
         const unresolved: FieldDescriptor[] = [];
 
         for (const desc of pendingDescriptors) {
-          const deterministicMapping = resolveDeterministically(desc, availableKeys);
+          const deterministicMapping = resolveDeterministically(desc, availableKeys, customMetadata);
           if (deterministicMapping) {
             mappings.push(deterministicMapping);
           } else {
@@ -117,6 +124,9 @@ export default defineContentScript({
         for (const desc of pendingDescriptors) {
           const mapping = mappingMap.get(desc.id);
           if (!mapping || (!mapping.key && !mapping.template)) continue;
+          if (mapping.key && (isMetadataPath(mapping.key) || !availableKeys.has(mapping.key))) {
+            continue;
+          }
 
           const targetEl = elementMap.get(desc.id);
           if (!targetEl) continue;

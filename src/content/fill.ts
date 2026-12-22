@@ -1,6 +1,7 @@
 import type { FieldDescriptor, FieldKind, Mapping, UserProfile } from '../shared/types';
 import { renderTemplate } from '../shared/template';
 import { matchOption } from '../shared/optionsMatcher';
+import { formatProfileValue, isMetadataPath, resolveProfilePath } from '../shared/profile';
 
 export interface UndoRecord {
   element: HTMLElement;
@@ -159,9 +160,10 @@ export function fillField(
   // Resolve value to fill
   let valueToFill: string | number | boolean | null = null;
   if (mapping.template) {
-    valueToFill = renderTemplate(mapping.template, profile);
-  } else if (mapping.key) {
-    valueToFill = profile[mapping.key] ?? null;
+    valueToFill = renderTemplate(mapping.template, profile, descriptor.kind);
+  } else if (mapping.key && !isMetadataPath(mapping.key)) {
+    const rawValue = resolveProfilePath(profile, mapping.key);
+    valueToFill = formatProfileValue(rawValue, mapping.key, profile, descriptor.kind);
   }
 
   if (valueToFill === null || valueToFill === undefined || valueToFill === '') {

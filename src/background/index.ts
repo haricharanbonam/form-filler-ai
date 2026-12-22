@@ -7,6 +7,8 @@ import {
 } from '../shared/cache';
 import { requestLlmMappings } from './llm';
 import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from '../shared/options';
+import { isMetadataPath } from '../shared/profile';
+import { validateTemplatePlaceholders } from '../shared/template';
 import type {
   ExtensionSettings,
   FieldDescriptor,
@@ -48,6 +50,9 @@ export async function handleResolveFields(
     return { mappings: [] };
   }
 
+  const availableKeys = new Set(
+    profileKeyDefs.map((k) => k.key).filter((key) => !isMetadataPath(key))
+  );
   const resultMappings: Mapping[] = [];
   const cacheMisses: FieldDescriptor[] = [];
 
@@ -55,13 +60,20 @@ export async function handleResolveFields(
   for (const field of unresolvedFields) {
     const cached = await getCachedMapping(storage, site, field);
     if (cached) {
-      resultMappings.push({
-        ...cached,
-        field_id: field.id, // ensure ID matches current page element
-      });
-    } else {
-      cacheMisses.push(field);
+      const isValidCached =
+        (cached.key === null && !cached.template) ||
+        (cached.template !== undefined && validateTemplatePlaceholders(cached.template, availableKeys)) ||
+        (cached.key !== null && !isMetadataPath(cached.key) && availableKeys.has(cached.key));
+
+      if (isValidCached) {
+        resultMappings.push({
+          ...cached,
+          field_id: field.id, // ensure ID matches current page element
+        });
+        continue;
+      }
     }
+    cacheMisses.push(field);
   }
 
   if (cacheMisses.length === 0) {

@@ -84,6 +84,52 @@ describe('LLM Layer and OpenAI-compatible client', () => {
     expect(mappings.some((m) => m.field_id === 'f5')).toBe(false);
   });
 
+  it('drops arbitrary nested or metadata paths not present in available profileKeyDefs', async () => {
+    const profileDefs = getProfileKeyDefs({
+      full_name: 'Ada',
+      projects: [{ name: 'Engine' }],
+      _meta: { 'projects[].name': { description: 'Project name' } },
+    });
+
+    const mockFetch = async () =>
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  mappings: [
+                    { field_id: 'f1', key: 'projects[0].name', confidence: 0.9 },
+                    { field_id: 'f2', key: 'projects[3].name', confidence: 0.95 }, // missing index
+                    { field_id: 'f3', key: '_meta.projects[].name', confidence: 0.95 }, // metadata
+                    { field_id: 'f4', key: 'links.github', confidence: 0.95 }, // absent from profile
+                  ],
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+
+    const mappings = await requestLlmMappings(
+      'https://mock.local',
+      'mock-model',
+      'mock-key',
+      'example.com',
+      profileDefs,
+      [
+        { id: 'f1', kind: 'text', label: 'Project 1 Name' },
+        { id: 'f2', kind: 'text', label: 'Project 4 Name' },
+        { id: 'f3', kind: 'text', label: 'Meta' },
+        { id: 'f4', kind: 'url', label: 'GitHub' },
+      ],
+      mockFetch as typeof fetch
+    );
+
+    expect(mappings).toEqual([{ field_id: 'f1', key: 'projects[0].name', confidence: 0.9 }]);
+  });
+
   it('fails quietly on connection error or 404', async () => {
     const profileDefs = getProfileKeyDefs(fakeProfile);
     const fields: FieldDescriptor[] = [{ id: 'f1', kind: 'text', label: 'Candidate Name' }];

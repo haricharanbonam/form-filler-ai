@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { FieldDescriptor, Mapping, ProfileKeyDef } from '../shared/types';
 import { buildLlmPayload } from '../shared/payload';
 import { validateTemplatePlaceholders } from '../shared/template';
+import { isMetadataPath } from '../shared/profile';
 
 const LlmMappingItemSchema = z.object({
   field_id: z.string(),
@@ -77,7 +78,9 @@ export async function requestLlmMappings(
   );
 
   const endpointUrl = resolveChatCompletionsUrl(baseUrl);
-  const availableKeys = new Set(profileKeyDefs.map((k) => k.key));
+  const availableKeys = new Set(
+    profileKeyDefs.map((k) => k.key).filter((key) => !isMetadataPath(key))
+  );
 
   async function executeCall(useResponseFormat = true): Promise<Response> {
     const controller = new AbortController();
@@ -182,8 +185,8 @@ export async function requestLlmMappings(
           confidence: m.confidence,
         });
       } else if (m.key) {
-        if (!availableKeys.has(m.key)) {
-          continue; // Hallucinated key dropped
+        if (isMetadataPath(m.key) || !availableKeys.has(m.key)) {
+          continue; // Hallucinated or metadata key dropped
         }
         validMappings.push({
           field_id: m.field_id,

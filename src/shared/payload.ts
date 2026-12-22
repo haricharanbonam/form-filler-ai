@@ -1,7 +1,8 @@
 import type { FieldDescriptor, LlmPayload, ProfileKeyDef } from './types';
+import { isMetadataPath } from './profile';
 
 export const SYSTEM_PROMPT =
-  "You map web form fields to keys of a user's profile. You are never given the user's values. Return JSON only matching the schema. Use key=null when no profile key fits. Use `template` (placeholders like {house_no}) only when one field needs several keys combined, e.g. a single 'Full address' box. Placeholders must be existing keys.";
+  "You map web form fields to keys of a user's profile. You are never given the user's values. Return JSON only matching the schema. Keys may be flat, nested (e.g. links.github), or indexed arrays (e.g. projects[0].summary, achievements). Use only keys that appear verbatim in `profile_keys`. If `groupIndex` is provided on a field, prefer the matching array index when available; otherwise return key=null. Use key=null when no profile key fits. Use `template` (placeholders like {house_no} or {projects[0].name}) only when one field needs several keys combined. Placeholders must be existing keys.";
 
 /**
  * Builds the LLM payload following strict privacy rules:
@@ -18,12 +19,14 @@ export function buildLlmPayload(
   userPayload: LlmPayload;
   serializedUserPayload: string;
 } {
-  // Strip any computed flag or extra fields, keep only key, description, type
-  const sanitizedKeys: ProfileKeyDef[] = profileKeyDefs.map((def) => ({
-    key: String(def.key),
-    description: String(def.description),
-    type: def.type,
-  }));
+  // Strip any computed flag or extra fields, exclude metadata paths, keep only key, description, type
+  const sanitizedKeys: ProfileKeyDef[] = profileKeyDefs
+    .filter((def) => !isMetadataPath(String(def.key)))
+    .map((def) => ({
+      key: String(def.key),
+      description: String(def.description),
+      type: def.type,
+    }));
 
   // Sanitize fields: only keep allowed attributes, never values
   const sanitizedFields: FieldDescriptor[] = unresolvedFields
@@ -52,6 +55,7 @@ export function buildLlmPayload(
       if (f.required !== undefined) desc.required = Boolean(f.required);
       if (f.maxLength !== undefined) desc.maxLength = Number(f.maxLength);
       if (f.pattern) desc.pattern = String(f.pattern);
+      if (f.groupIndex !== undefined) desc.groupIndex = Number(f.groupIndex);
       return desc;
     });
 

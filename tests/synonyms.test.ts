@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveDeterministically } from '../src/shared/synonyms';
-import type { FieldDescriptor } from '../src/shared/types';
+import type { FieldDescriptor, ProfileFieldMetadata } from '../src/shared/types';
 
 describe('Deterministic resolver & Synonyms', () => {
   const availableKeys = new Set([
@@ -14,7 +14,27 @@ describe('Deterministic resolver & Synonyms', () => {
     'notice_period_days',
     'district',
     'linkedin_url',
+    'achievements',
+    'links.github',
+    'projects[0].name',
+    'projects[0].summary',
+    'projects[1].name',
+    'projects[1].summary',
   ]);
+
+  const customMetadata: Record<string, ProfileFieldMetadata> = {
+    achievements: {
+      description: 'Competitive programming and hackathon awards',
+      synonyms: ['accomplishments', 'honors and awards'],
+    },
+    'projects[].summary': {
+      description: 'Project summary',
+      synonyms: ['project description', 'project summary'],
+    },
+    'links.github': {
+      synonyms: ['code repository'],
+    },
+  };
 
   it('resolves using autocomplete token', () => {
     const field: FieldDescriptor = {
@@ -53,7 +73,6 @@ describe('Deterministic resolver & Synonyms', () => {
       kind: 'text',
       label: 'Current CTC (in LPA)',
     };
-    // Fuzzy / token match on CTC
     expect(resolveDeterministically(ctcField, availableKeys)?.key).toBe('current_ctc');
 
     const noticeField: FieldDescriptor = {
@@ -80,6 +99,47 @@ describe('Deterministic resolver & Synonyms', () => {
     const res = resolveDeterministically(field, availableKeys);
     expect(res).not.toBeNull();
     expect(res?.key).toBe('linkedin_url');
+  });
+
+  it('merges custom _meta synonyms and resolves nested/indexed paths with groupIndex', () => {
+    const achField: FieldDescriptor = {
+      id: 'f9',
+      kind: 'textarea',
+      label: 'Honors and Awards',
+    };
+    expect(resolveDeterministically(achField, availableKeys, customMetadata)?.key).toBe('achievements');
+
+    const ghField: FieldDescriptor = {
+      id: 'f10',
+      kind: 'url',
+      label: 'Code Repository',
+    };
+    expect(resolveDeterministically(ghField, availableKeys, customMetadata)?.key).toBe('links.github');
+
+    const proj1Field: FieldDescriptor = {
+      id: 'f11',
+      kind: 'textarea',
+      label: 'Project Description',
+      groupIndex: 0,
+    };
+    expect(resolveDeterministically(proj1Field, availableKeys, customMetadata)?.key).toBe('projects[0].summary');
+
+    const proj2Field: FieldDescriptor = {
+      id: 'f12',
+      kind: 'textarea',
+      label: 'Project Description',
+      groupIndex: 1,
+    };
+    expect(resolveDeterministically(proj2Field, availableKeys, customMetadata)?.key).toBe('projects[1].summary');
+
+    // Missing project[2] does NOT fall back to projects[0]
+    const proj3Field: FieldDescriptor = {
+      id: 'f13',
+      kind: 'textarea',
+      label: 'Project Description',
+      groupIndex: 2,
+    };
+    expect(resolveDeterministically(proj3Field, availableKeys, customMetadata)).toBeNull();
   });
 
   it('returns null when no key matches', () => {

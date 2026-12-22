@@ -150,6 +150,32 @@ export function getNearestSection(el: HTMLElement): string | undefined {
   return undefined;
 }
 
+const REPEATED_SECTION_INDEX_REGEX =
+  /\b(?:project|experience|education|certification|internship|employment|job|work|publication|award)\s*#?\s*(\d+)\b/i;
+
+export function inferGroupIndex(section?: string, name?: string): number | undefined {
+  if (name) {
+    const bracketMatch = /\[(\d+)\]/.exec(name);
+    if (bracketMatch && bracketMatch[1] !== undefined) {
+      return Number(bracketMatch[1]);
+    }
+    const dotMatch = /\.(\d+)\./.exec(name);
+    if (dotMatch && dotMatch[1] !== undefined) {
+      return Number(dotMatch[1]);
+    }
+  }
+
+  if (section) {
+    const secMatch = REPEATED_SECTION_INDEX_REGEX.exec(section);
+    if (secMatch && secMatch[1] !== undefined) {
+      const idx = Number(secMatch[1]) - 1;
+      if (idx >= 0) return idx;
+    }
+  }
+
+  return undefined;
+}
+
 /**
  * Checks if a field should be skipped according to Hard Rule 2:
  * "NEVER fill: password, file, hidden, disabled, readonly, captcha, consent/terms/authorization checkboxes,
@@ -374,19 +400,24 @@ export function scanFields(root: ParentNode = document): ScanResult {
         .filter((t) => Boolean(t) && !/^(select|choose|--)/i.test(t));
     }
 
+    const section = getNearestSection(el);
+    const nameAttr = el.getAttribute('name') || undefined;
+    const groupIndex = inferGroupIndex(section, nameAttr);
+
     const id = generateFieldId();
     const descriptor: FieldDescriptor = {
       id,
       kind,
       label,
-      name: el.getAttribute('name') || undefined,
+      name: nameAttr,
       htmlId: el.id || undefined,
       placeholder: el.getAttribute('placeholder') || undefined,
       autocomplete: el.getAttribute('autocomplete') || undefined,
       inputType: el instanceof HTMLInputElement ? el.type : undefined,
-      section: getNearestSection(el),
+      section,
       options,
       required: el.hasAttribute('required') || el.getAttribute('aria-required') === 'true',
+      groupIndex,
     };
 
     if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {

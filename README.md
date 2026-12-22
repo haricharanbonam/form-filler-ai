@@ -1,59 +1,121 @@
-# formfill
+# FormFill
 
-A personal Chrome/Firefox web extension that automatically detects and fills web form fields using a local JSON profile. An LLM (OpenAI-compatible `/chat/completions` endpoint, including Gemini) is queried only when field labels cannot be resolved deterministically.
+A personal Chrome/Firefox browser extension that automatically detects and fills web form fields using a local JSON profile. An LLM (OpenAI-compatible `/chat/completions` endpoint, including Gemini) is used only when field labels cannot be resolved deterministically.
 
-The user always reviews and clicks **Next** or **Submit** themselves. The extension never submits forms or clicks navigation buttons.
+The user always reviews the filled information and clicks **Next** or **Submit** themselves. FormFill never submits forms or clicks navigation buttons.
 
 ---
 
-## 🔒 Hard Privacy & Product Rules
-1. **Privacy First**: The LLM payload contains *only* field descriptors (label text, aria-label, placeholder, name/id, autocomplete, kind, options, nearest heading, hostname) plus profile **key names** and short descriptions. **NEVER** profile values, user-typed text, password fields, or page content. Verified via canary unit tests (`tests/payload.test.ts`).
-2. **Safety**: **NEVER** auto-submits, clicks Next, or navigates pages. **NEVER** touches: password, file, hidden, disabled, readonly, captcha, or consent/terms/authorization checkboxes. Existing user inputs are never overwritten.
-3. **Key Isolation**: The LLM API key is stored securely in `browser.storage.local` and accessed exclusively within the background service worker. Content scripts never see it.
-4. **Zero Telemetry**: No analytics, no tracking, no remote code, and no external network calls other than the user-configured LLM endpoint.
+## 🔒 Privacy & Safety
+
+1. **Privacy-first LLM requests:** Only field descriptors (labels, placeholders, name/id, autocomplete, field type, options, nearest heading, hostname) and profile key names with short descriptions are sent to the LLM. Actual profile values, user-typed text, passwords, and page content are never included. Verified through canary tests (`tests/payload.test.ts`).
+2. **User-controlled filling:** Existing user inputs are never overwritten. Passwords, file inputs, hidden, disabled, readonly, CAPTCHA, and consent/terms/authorization fields are excluded.
+3. **No automatic submissions:** FormFill only fills fields. It never clicks Next, Submit, or other navigation controls.
+4. **API key isolation:** The LLM API key is stored in `browser.storage.local` and accessed exclusively by the background service worker.
+5. **No telemetry:** No analytics, tracking, or remote code. External network requests are limited to the user-configured LLM endpoint.
 
 ---
 
 ## 🎯 Supported Targets
-- **Google Forms**: Questions in `div[role=listitem]`, headings, custom ARIA radios/checkboxes, dropdowns.
-- **Job Application Platforms (ATS)**:
-  - **Greenhouse**: React-controlled inputs, custom questions, location lookup, EEO protections.
-  - **Lever**: Standard inputs, custom URLs, file upload dropzone bypass.
-  - **Ashby & Workable**: Modern custom form controls and comboboxes.
-  - **Workday**: `data-automation-id` field identification and multi-step progress bar support.
-- **Generic Web Forms**: Standard HTML5 forms, fieldsets, and open shadow DOMs.
+
+- **Google Forms:** Questions in `div[role=listitem]`, headings, custom ARIA radios/checkboxes, and dropdowns.
+- **Job Application Platforms (ATS):**
+  - **Greenhouse:** React-controlled inputs, custom questions, location lookup, and EEO protections.
+  - **Lever:** Standard inputs, custom URLs, and file-upload dropzone handling.
+  - **Ashby & Workable:** Modern custom form controls and comboboxes.
+  - **Workday:** `data-automation-id` field identification and multi-step progress support.
+- **Generic Web Forms:** Standard HTML5 forms, fieldsets, and open shadow DOMs.
+
+---
+
+## ⚙️ How It Works
+
+FormFill uses a two-stage field-matching process:
+
+1. **Deterministic matching:** Matches form fields against profile keys using autocomplete attributes, synonyms, custom metadata, and fuzzy label matching.
+2. **LLM-assisted matching:** Unresolved fields are sent to the configured LLM with sanitized field descriptors and available profile key descriptions. The LLM identifies the most relevant profile key without receiving its actual value.
+
+Once a mapping is resolved, the extension retrieves the corresponding value from the local profile and fills the field in the browser.
+
+Resolved mappings are cached locally to avoid repeatedly querying the LLM for the same fields.
 
 ---
 
 ## 🏗️ Architecture & Stack
-- **Framework**: [WXT](https://wxt.dev) + TypeScript (Manifest V3)
-- **Testing**: [Vitest](https://vitest.dev) + jsdom + React testing
-- **Validation**: [Zod](https://zod.dev)
-- **Linter**: [web-ext](https://github.com/mozilla/web-ext)
 
-```
+- **Framework:** [WXT](https://wxt.dev) + TypeScript (Manifest V3)
+- **Testing:** [Vitest](https://vitest.dev) + jsdom + React testing
+- **Validation:** [Zod](https://zod.dev)
+- **Linting:** [web-ext](https://github.com/mozilla/web-ext)
+
+### Project Structure
+
+```text
 src/
-├── shared/           # Types, profile schema, synonyms, cache, template, payload
+├── shared/           # Types, profile schema, synonyms, cache, templates, payload
 ├── content/          # Scanner, fill engine, mutation observer, toast UI, site adapters
 │   └── adapters/     # Google Forms, Greenhouse, Lever, Ashby, Workable, Workday
-└── background/       # Background service worker & OpenAI-compatible LLM client
+└── background/       # Background service worker and LLM client
+
 entrypoints/
 ├── background.ts     # Service worker entrypoint
 ├── content.ts        # Content script orchestrator
-├── options/          # Options page (profile editor, LLM setup, cache clear)
-└── popup/            # Popup UI (global toggle, per-site toggle, manual fill)
-tests/                # Unit & integration test suites
-├── fixtures/         # Hand-crafted HTML fixtures mimicking supported platforms
-docs/                 # Architecture notes, reference notes, manual test guide
+├── options/          # Profile editor, LLM setup, cache management
+└── popup/            # Global toggle, per-site toggle, manual fill
+
+tests/                # Unit and integration test suites
+├── fixtures/         # HTML fixtures for supported platforms
+
+docs/                 # Architecture notes and manual testing guide
 ```
+
+---
+
+## 📂 Profile Structure
+
+FormFill uses a local JSON profile to store information that can be reused across applications.
+
+It supports:
+
+- Personal and contact information
+- Education and work experience
+- Technical skills and certifications
+- Projects and achievements
+- Nested objects and arrays
+- Custom profile fields and synonyms
+- Metadata for field descriptions and formatting
+
+Example:
+
+```json
+{
+  "full_name": "Hari Charan",
+  "email": "hari994569k@gmail.com",
+  "phone": "+91 xxxxxxx",
+  "education": [
+    {
+      "degree": "B.Tech Computer Science",
+      "institution": "SRKR Engineering College",
+      "graduation_year": 2027
+    }
+  ],
+  "skills": {
+    "languages": ["JavaScript", "Java", "Python"],
+    "frameworks": ["React", "Node.js", "Express"]
+  }
+}
+```
+
+The profile remains in browser storage. Only profile key names and descriptions are used for LLM-based field matching.
 
 ---
 
 ## 🚀 Getting Started
 
 ### Development & Checks
+
 ```bash
-# Run full verification check (types, tests, chrome build, firefox build, web-ext lint)
+# Run the full verification suite
 npm run check
 
 # Run unit and integration tests
@@ -68,13 +130,39 @@ npm run build:firefox
 
 ### Loading the Unpacked Extension
 
-#### Google Chrome / Chromium / Brave / Edge:
-1. Navigate to `chrome://extensions/`
-2. Enable **Developer mode** (toggle in top right)
-3. Click **Load unpacked**
-4. Select the `.output/chrome-mv3` directory
+#### Google Chrome / Chromium / Brave / Edge
 
-#### Mozilla Firefox:
-1. Navigate to `about:debugging#/runtime/this-firefox`
-2. Click **Load Temporary Add-on...**
-3. Select `.output/firefox-mv3/manifest.json`
+1. Navigate to `chrome://extensions/`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the `.output/chrome-mv3` directory.
+
+#### Mozilla Firefox
+
+1. Navigate to `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on...**.
+3. Select `.output/firefox-mv3/manifest.json`.
+
+---
+
+## 🧪 Testing
+
+Run the test suite:
+
+```bash
+npm test
+```
+
+The tests cover profile validation, deterministic matching, LLM payload sanitization, caching, field scanning, and filling behavior.
+
+Canary tests help verify that sensitive profile values do not accidentally enter LLM requests.
+
+---
+
+## 💡 Design Philosophy
+
+FormFill separates understanding what a form asks for from accessing the information needed to answer it.
+
+The LLM helps identify the appropriate profile field. The actual value is resolved locally and filled directly in the browser.
+
+**The goal is simple: make repetitive form filling easier while keeping the user in control.**

@@ -29,6 +29,9 @@ export function getFieldSignature(field: FieldDescriptor): string {
     field.inputType?.toLowerCase().trim() || '',
     optionsKey.toLowerCase(),
   ];
+  if (field.groupIndex !== undefined) {
+    parts.push(`group:${field.groupIndex}`);
+  }
   return parts.join(':::');
 }
 
