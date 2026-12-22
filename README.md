@@ -41,6 +41,18 @@ Resolved mappings are cached locally to avoid repeatedly querying the LLM for th
 
 ---
 
+## 📸 Screenshots
+
+### Extension Configuration & Profile Editor
+
+![FormFill Options and Profile Configuration](https://github.com/haricharanbonam/form-filler-ai/assets/config.png)
+
+### Autofilled Form Example
+
+![FormFill Autofilled Application Form Example](https://github.com/haricharanbonam/form-filler-ai/assets/sample.png)
+
+---
+
 ## 🏗️ Architecture & Stack
 
 - **Framework:** [WXT](https://wxt.dev) + TypeScript (Manifest V3)
