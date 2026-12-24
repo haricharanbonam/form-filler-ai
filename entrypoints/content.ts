@@ -17,7 +17,6 @@ import type {
   UserProfile,
 } from '../src/shared/types';
 import { showToast } from '../src/content/ui';
-import { observeFormMutations } from '../src/content/observer';
 
 export default defineContentScript({
   matches: ['*://*/*'],
@@ -192,13 +191,5 @@ export default defineContentScript({
 
       return false;
     });
-
-    // Run initial pass
-    executeFillPass(false);
-
-    // Watch for dynamic DOM changes (e.g. multi-page or SPA questions)
-    observeFormMutations(() => {
-      executeFillPass(false);
-    }, 600);
   },
 });

@@ -28,6 +28,6 @@ To maximize compatibility across different Google Forms versions, the following 
 1. **Primary Strategy (`ExecCommandStrategy`)**: Focuses element, selects any text, and runs `document.execCommand('insertText', false, value)` to trigger trusted browser input pipelines.
 2. **Native Setter Fallback (`NativeSetterStrategy`)**: Uses `Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, value)`.
 3. **Synthetic Event Cascade**: Dispatches `InputEvent` (with `inputType: 'insertText'`, `composed: true`, `bubbles: true`), followed by `change` and `blur`.
-4. **Google Forms Internal Attributes**: Sets `data-initial-value` and `badinput="false"` on the input element (observed in `ref/gforms-imaginedtime`).
+4. **Google Forms Internal Attributes**: Sets `data-initial-value` and `badinput="false"` on the input element (observed in upstream project `gforms-imaginedtime`; its source checkout is not included here).
 5. **ARIA Control Interaction**: For custom radio and checkbox containers, triggers `.focus()` and `.click()` on the target element.
 6. **Visual Status**: Successfully filled inputs receive a green outline (`ff-filled`), while ambiguous or unfillable fields receive an amber outline (`ff-amber`).

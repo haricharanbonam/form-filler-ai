@@ -8,6 +8,8 @@ This checklist guides manual verification in real Chrome and Firefox browsers. A
 
 ### Target Verification:
 - [ ] Open a live Google Form (e.g. single-page or multi-section form).
+- [ ] Confirm the form remains unchanged until **Fill Now** is clicked in the extension popup.
+- [ ] Click **Fill Now** and verify matching fields are filled.
 - [ ] Verify that short-answer and paragraph fields are outlined in **green** (`ff-filled`).
 - [ ] Verify that Google Forms floating placeholder labels do not overlap the auto-filled text.
 - [ ] **Open Question Verification**:
@@ -16,7 +18,7 @@ This checklist guides manual verification in real Chrome and Firefox browsers. A
   - Test: Click "Submit". If Google Forms displays *"This is a required question"* on an input filled by formfill, observe whether:
     - `ExecCommandStrategy` (`document.execCommand('insertText')`) resolved the validation.
     - If needed, pressing Space or focusing triggers Google Forms internal validation.
-- [ ] **Multi-Page Forms**: Click "Next". When the new section renders, verify that formfill's debounced MutationObserver detects the new fields and fills them within 1 second.
+- [ ] **Multi-Page Forms**: Click "Next", then click **Fill Now** again to fill the newly rendered section.
 - [ ] Click "Undo" on the bottom-right toast and verify all filled fields are cleared to their prior states.
 
 ---
@@ -25,19 +27,19 @@ This checklist guides manual verification in real Chrome and Firefox browsers. A
 
 ### Greenhouse:
 - [ ] Open a job application page on `boards.greenhouse.io`.
-- [ ] Verify First Name, Last Name, Email, Phone, and LinkedIn URL fill automatically.
+- [ ] Confirm no fields are filled until **Fill Now** is clicked, then verify First Name, Last Name, Email, Phone, and LinkedIn URL.
 - [ ] **EEO Protection**: Verify that Voluntary Self-Identification questions (Race, Veteran Status, Gender Identity, Disability) are **left blank**.
 - [ ] **File Protection**: Verify that the Resume / Cover Letter file upload button is completely untouched.
 
 ### Lever:
 - [ ] Open a job application page on `jobs.lever.co`.
-- [ ] Verify Full Name, Email, Phone, Current Company, and GitHub/Portfolio URLs fill properly.
+- [ ] Click **Fill Now** and verify Full Name, Email, Phone, Current Company, and GitHub/Portfolio URLs fill properly.
 - [ ] Verify file drop zones remain completely untouched.
 
 ### Workday:
 - [ ] Open a Workday career application page (`myworkdayjobs.com`).
-- [ ] Verify that fields with `data-automation-id` attributes (e.g., `legalNameSection_firstName`, `email`) are identified and populated.
-- [ ] Click through to Step 2 and observe whether the observer auto-populates the new stage.
+- [ ] Click **Fill Now** and verify that fields with `data-automation-id` attributes (e.g., `legalNameSection_firstName`, `email`) are identified and populated.
+- [ ] Click through to Step 2, then click **Fill Now** again to populate the new stage.
 
 ---
 

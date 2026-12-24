@@ -1,3 +1,0 @@
-# Blockers Log
-
-(None currently)
