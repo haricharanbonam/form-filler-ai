@@ -1,6 +1,6 @@
 # FormFill
 
-A personal Chrome/Firefox browser extension that automatically detects and fills web form fields using a local JSON profile. An LLM (OpenAI-compatible `/chat/completions` endpoint, including Gemini) is used only when field labels cannot be resolved deterministically.
+FormFill is a Chrome/Firefox extension that fills supported web forms from a profile stored locally in your browser. It only scans and fills the current page when you click **Fill Now** in the extension popup; it never runs across pages automatically or submits forms. An optional LLM (OpenAI-compatible `/chat/completions` endpoint, including Gemini) helps match fields when deterministic matching is insufficient.
 
 The user always reviews the filled information and clicks **Next** or **Submit** themselves. FormFill never submits forms or clicks navigation buttons.
 
@@ -8,7 +8,7 @@ The user always reviews the filled information and clicks **Next** or **Submit**
 
 ## 🔒 Privacy & Safety
 
-1. **Privacy-first LLM requests:** Only field descriptors (labels, placeholders, name/id, autocomplete, field type, options, nearest heading, hostname) and profile key names with short descriptions are sent to the LLM. Actual profile values, user-typed text, passwords, and page content are never included. Verified through canary tests (`tests/payload.test.ts`).
+1. **Privacy-first, user-triggered processing:** Form fields are scanned only after you click **Fill Now** or **Copy Page Scan (Debug)** in the popup. Only field descriptors (labels, placeholders, name/id, autocomplete, field type, options, nearest heading, hostname) and profile key names with short descriptions are sent to the LLM after a fill request. Actual profile values, user-typed text, passwords, and page content are never included. Verified through canary tests (`tests/payload.test.ts`).
 2. **User-controlled filling:** Existing user inputs are never overwritten. Passwords, file inputs, hidden, disabled, readonly, CAPTCHA, and consent/terms/authorization fields are excluded.
 3. **No automatic submissions:** FormFill only fills fields. It never clicks Next, Submit, or other navigation controls.
 4. **API key isolation:** The LLM API key is stored in `browser.storage.local` and accessed exclusively by the background service worker.
@@ -30,7 +30,7 @@ The user always reviews the filled information and clicks **Next** or **Submit**
 
 ## ⚙️ How It Works
 
-FormFill uses a two-stage field-matching process:
+After you click **Fill Now**, FormFill uses a two-stage field-matching process:
 
 1. **Deterministic matching:** Matches form fields against profile keys using autocomplete attributes, synonyms, custom metadata, and fuzzy label matching.
 2. **LLM-assisted matching:** Unresolved fields are sent to the configured LLM with sanitized field descriptors and available profile key descriptions. The LLM identifies the most relevant profile key without receiving its actual value.
@@ -65,7 +65,7 @@ Resolved mappings are cached locally to avoid repeatedly querying the LLM for th
 ```text
 src/
 ├── shared/           # Types, profile schema, synonyms, cache, templates, payload
-├── content/          # Scanner, fill engine, mutation observer, toast UI, site adapters
+├── content/          # Scanner, fill engine, toast UI, site adapters
 │   └── adapters/     # Google Forms, Greenhouse, Lever, Ashby, Workable, Workday
 └── background/       # Background service worker and LLM client
 
